@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suivi PEJEVA — Animation volontaire · DRAJES AURA</title>
+<style>
+:root{
+  --bleu:#0b3a6b; --bleu2:#12518f; --bleu3:#e8f0f9; --accent:#c8102e;
+  --fond:#f4f6f9; --carte:#ffffff; --texte:#1c2733; --gris:#5c6b7a;
+  --ok:#1e7d43; --alerte:#b35c00; --danger:#b3121b;
+  --ombre:0 1px 4px rgba(11,58,107,.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--fond);color:var(--texte);font-size:15px}
+.layout{display:flex;min-height:100vh}
+aside{width:240px;background:var(--bleu);color:#fff;padding:20px 0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.logo{padding:0 20px 18px;border-bottom:1px solid rgba(255,255,255,.18)}
+.logo h1{font-size:17px;line-height:1.25}
+.logo p{font-size:11.5px;opacity:.75;margin-top:5px}
+nav{margin-top:14px}
+nav button{display:block;width:100%;text-align:left;background:none;border:none;color:#dbe6f2;padding:11px 20px;font-size:14px;cursor:pointer;border-left:3px solid transparent}
+nav button:hover{background:rgba(255,255,255,.08)}
+nav button.actif{background:rgba(255,255,255,.12);border-left-color:var(--accent);color:#fff;font-weight:600}
+.nav-badge{background:var(--accent);border-radius:9px;padding:0 7px;font-size:11px;margin-left:6px}
+main{flex:1;padding:26px 32px;max-width:1250px}
+h2.page{color:var(--bleu);margin-bottom:4px;font-size:23px}
+.soustitre{color:var(--gris);margin-bottom:20px;font-size:13.5px}
+.carte{background:var(--carte);border-radius:10px;box-shadow:var(--ombre);padding:20px;margin-bottom:18px}
+.carte h3{color:var(--bleu);font-size:15.5px;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--bleu3)}
+.grille{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:950px){.g4,.g2{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.g4,.g2{grid-template-columns:1fr}aside{width:170px}main{padding:18px}}
+.kpi{background:var(--carte);border-radius:10px;box-shadow:var(--ombre);padding:16px;border-top:4px solid var(--bleu2)}
+.kpi .nb{font-size:29px;font-weight:700;color:var(--bleu)}
+.kpi .lib{font-size:12.5px;color:var(--gris);margin-top:3px;line-height:1.35}
+.barre{background:#e4eaf1;border-radius:6px;height:9px;overflow:hidden;margin-top:8px}
+.barre>div{background:var(--bleu2);height:100%}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{background:var(--bleu3);color:var(--bleu);text-align:left;padding:9px 10px;font-size:12.5px;text-transform:uppercase;letter-spacing:.3px}
+td{padding:9px 10px;border-bottom:1px solid #edf1f5;vertical-align:top}
+tr:hover td{background:#f8fafc}
+.etq{display:inline-block;padding:2.5px 9px;border-radius:11px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.e-vert{background:#e2f3e8;color:var(--ok)} .e-orange{background:#fdeeda;color:var(--alerte)}
+.e-rouge{background:#fbe3e4;color:var(--danger)} .e-bleu{background:var(--bleu3);color:var(--bleu)}
+.e-gris{background:#e9edf1;color:var(--gris)} .e-violet{background:#efe7f6;color:#6b2fa0}
+.btn{background:var(--bleu2);color:#fff;border:none;border-radius:6px;padding:8px 15px;cursor:pointer;font-size:13.5px}
+.btn:hover{background:var(--bleu)}
+.btn.sec{background:#fff;color:var(--bleu2);border:1px solid var(--bleu2)}
+.btn.min{padding:4px 9px;font-size:12px}
+.btn.rouge{background:var(--danger)}
+.outils{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.outils input[type=search],.outils select{padding:8px 11px;border:1px solid #ccd5de;border-radius:6px;font-size:13.5px;background:#fff}
+.outils .spacer{flex:1}
+.form{display:grid;gap:12px}
+.form label{font-size:12.5px;font-weight:600;color:var(--bleu);display:block;margin-bottom:4px}
+.form input,.form select,.form textarea{width:100%;padding:8px 10px;border:1px solid #ccd5de;border-radius:6px;font-size:14px;font-family:inherit}
+.form textarea{min-height:70px;resize:vertical}
+.actions-t{white-space:nowrap;text-align:right}
+.veille-item,.presse-item{border-left:4px solid var(--bleu2);padding:11px 15px;background:#f8fafc;border-radius:0 8px 8px 0;margin-bottom:11px}
+.veille-item h4,.presse-item h4{font-size:14.5px;color:var(--bleu);margin-bottom:5px}
+.meta-l{font-size:12px;color:var(--gris);margin-bottom:5px}
+a{color:var(--bleu2)}
+.fiche-bloc{margin-bottom:16px}
+.fiche-bloc ul{margin:6px 0 0 20px;line-height:1.75}
+.tag-djepva{background:var(--accent);color:#fff;padding:2px 8px;border-radius:10px;font-size:10.5px;font-weight:700;margin-left:7px}
+.modal-fond{display:none;position:fixed;inset:0;background:rgba(12,30,50,.55);z-index:50;align-items:flex-start;justify-content:center;overflow-y:auto;padding:40px 16px}
+.modal-fond.ouvert{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:680px;width:100%;padding:24px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.modal h3{color:var(--bleu);margin-bottom:16px;font-size:17px}
+.modal .pied{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--bleu);color:#fff;padding:12px 20px;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);display:none;z-index:99;font-size:14px}
+.prog-num{font-size:12px;color:var(--gris);margin-top:3px}
+@media print{aside,.outils,.btn,.actions-t{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="logo">
+    <h1>Suivi PEJEVA</h1>
+    <p>Animation volontaire · BAFA/BAFD<br>DRAJES Auvergne-Rhône-Alpes</p>
+  </div>
+  <nav id="nav"></nav>
+</aside>
+<main id="contenu"></main>
+</div>
+<div class="modal-fond" id="modalFond"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ DONNÉES INITIALES (issues de la fiche action CEPJ PEJEVA) ============ */
+const SEED = {
+  version: 1,
+  fiche: {
+    objectifMetier: "Construire et piloter, sur trois ans, une politique régionale intégrée de l'animation volontaire et de connaissance territoriale des jeunesses, qui garantisse la sécurité, la conformité, la qualité pédagogique, l'accessibilité et l'équité, s'appuie sur un réseau apprenant et sur des connaissances robustes. Développer et démontrer progressivement des compétences de niveau CTPS en recherche, ingénierie éducative et sociale, évaluation, conseil et gouvernance territoriale.",
+    priorites: [
+      "Structurer et dynamiser le réseau régional BAFA-BAFD.",
+      "Renforcer la qualité éducative et promouvoir des environnements éducatifs sécurisés et inclusifs.",
+      "Renforcer l'attractivité et l'accessibilité du BAFA-BAFD.",
+      "Développer l'observation au service du pilotage."
+    ],
+    description: "La mission régionale articule régulation réglementaire, accompagnement des acteurs, animation territoriale et développement qualitatif du dispositif BAFA-BAFD. Elle vise à garantir un cadre régional cohérent, à favoriser l'harmonisation des pratiques, à soutenir la qualité des formations et à accompagner les évolutions de l'animation volontaire au regard des besoins des publics et des territoires. La qualité éducative nécessite un encadrement compétent et formé, des objectifs adaptés au public, au contexte social et culturel et partagés, des lieux d'intervention adaptés, des actions accessibles à tous.",
+    modalites: ["Expertise réglementaire, instruction, contrôle et certification.", "Animation de réseau, réunions, groupes de travail, webinaires et séminaires.", "Accompagnement, conseil, production de doctrine, procédures et outils.", "Observation : données, diagnostics, enquêtes, cartographies et bilans.", "Conduite de projets régionaux : VSS, qualité éducative, accessibilité, ressources.", "Capitalisation, évaluation et diffusion des pratiques."],
+    calendrier: ["Permanent : expertise, appui, suivi des organismes, situations individuelles et réseau.", "Annuel : programmation des contrôles, habilitations, jurys, bilan, cycle régional et actualisation des données.", "Pluriannuel : évaluation de dispositifs, enquête, observation et ressources partagées."],
+    cadreReglementaire: "CASF (BAFA-BAFD) ; arrêté du 15 juillet 2015 modifié ; instructions et orientations ministérielles. Ce cadre détermine notamment les finalités et l'organisation des cursus, les conditions d'habilitation et de suivi des organismes de formation, le contrôle des sessions ainsi que les modalités d'évaluation et de délivrance des brevets.",
+    moyens: ["Crédits dédiés selon programmation annuelle et projets.", "Mobilisation possible de partenariats ou cofinancements selon les actions."],
+    equipe: [
+      {nom:"Elisabeth TUDOR-OSTERMANN", role:"CEPJ — Pôle PEJEVA / Animation volontaire, habilitations, jurys BAFD, qualité éducative (1 ETP)", mail:"Elisabeth.tudor-ostermann@region-academique-auvergne-rhone-alpes.fr"},
+      {nom:"Elisabeth DAMIZET", role:"Gestionnaire administrative (0,5 ETP)", mail:"Elisabeth.damizet@region-academique-auvergne-rhone-alpes.fr"}
+    ]
+  },
+  objectifs: [
+    {id:"OG1", num:"Objectif général n°1", titre:"Réguler et sécuriser le dispositif",
+     specs:["Garantir la conformité et l'équité de mise en œuvre du BAFA-BAFD.","Assurer le suivi des organismes, habilitations, contrôles, jurys et situations complexes.","Harmoniser les pratiques et consolider une doctrine régionale."]},
+    {id:"OG2", num:"Objectif général n°2", titre:"Coordonner et accompagner les acteurs",
+     specs:["Animer le réseau régional DRAJES-SDJES et organiser la circulation de l'information.","Accompagner les organismes de formation et soutenir la montée en qualité.","Mutualiser les outils, ressources et retours d'expérience."]},
+    {id:"OG3", num:"Objectif général n°3", titre:"Observer et développer la qualité",
+     specs:["Produire une connaissance régionale utile au pilotage et à l'évaluation.","Développer la qualité éducative, la prévention des VSS et la sécurisation des environnements de formation.","Agir sur l'accessibilité, les parcours et les besoins émergents."]}
+  ],
+  actions: [
+    {id:"A1", titre:"Programmer et réaliser la campagne annuelle de contrôle des sessions BAFA/BAFD", objectif:"OG1", porteur:"CEPJ / SDJES", priorite:"Haute", statut:"En cours", debut:"", echeance:"", avancement:40, notes:"Programmation annuelle, contrôles inopinés et programmés, restitution aux OF."},
+    {id:"A2", titre:"Instruire les dossiers d'habilitation et de renouvellement des organismes de formation", objectif:"OG1", porteur:"CEPJ / gestionnaire", priorite:"Haute", statut:"En cours", debut:"", echeance:"", avancement:35, notes:"Circuit instruction, dossier complet, avis, décision du DR."},
+    {id:"A3", titre:"Organiser le calendrier régional des jurys BAFA/BAFD (sessions, convocations, PV)", objectif:"OG1", porteur:"CEPJ / gestionnaire", priorite:"Haute", statut:"À lancer", debut:"", echeance:"", avancement:10, notes:"Coordination avec les présidents de jury ; suivi des délais réglementaires de délibération."},
+    {id:"A4", titre:"Produire des notes de doctrine régionale et harmoniser les pratiques territoriales", objectif:"OG1", porteur:"CEPJ", priorite:"Moyenne", statut:"À lancer", debut:"", echeance:"", avancement:5, notes:"Situations complexes, équité de traitement, réponses types."},
+    {id:"A5", titre:"Instaurer le cycle régional du réseau DRAJES-SDJES (réunions, lettres d'information, circulation de l'information)", objectif:"OG2", porteur:"CEPJ", priorite:"Haute", statut:"En cours", debut:"", echeance:"", avancement:45, notes:"Référents départementaux SDJES ; rythme à définir (trimestriel recommandé)."},
+    {id:"A6", titre:"Animer la communauté des organismes de formation : réunions, webinaires, séminaire régional", objectif:"OG2", porteur:"CEPJ", priorite:"Haute", statut:"À lancer", debut:"", echeance:"", avancement:15, notes:"Temps forts annuels ; séminaire de rentrée, point étape."},
+    {id:"A7", titre:"Mutualiser les outils et procédures (vade-mecum, modèles, fiches pratiques, centre de ressources)", objectif:"OG2", porteur:"CEPJ", priorite:"Moyenne", statut:"En cours", debut:"", echeance:"", avancement:25, notes:"Dépôt partagé + page ressources de l'outil."},
+    {id:"A8", titre:"Construire le tableau de bord régional d'observation (sessions, stagiaires, jurys, ACM)", objectif:"OG3", porteur:"CEPJ / gestionnaire", priorite:"Haute", statut:"En cours", debut:"", echeance:"", avancement:20, notes:"Sourcing extranet jeunesse, déclarations OF, DJEPVA."},
+    {id:"A9", titre:"Déployer le plan de prévention VSS : formation continue des encadrants, module BAFA, kit SELMA", objectif:"OG3", porteur:"CEPJ / partenaires", priorite:"Haute", statut:"En cours", debut:"", echeance:"", avancement:30, notes:"Module VSS obligatoire du BAFA (arrêté du 21 décembre 2023) ; suivi de l'appropriation OF."},
+    {id:"A10", titre:"Projet qualité éducative et accessibilité : handicap, publics éloignés, BAFA dès 16 ans, promotion du BAFA", objectif:"OG3", porteur:"CEPJ / partenaires", priorite:"Moyenne", statut:"À lancer", debut:"", echeance:"", avancement:10, notes:"Chartes d'accessibilité, aides au départ, communication ciblée."},
+    {id:"A11", titre:"Réaliser un diagnostic territorial et une cartographie de l'offre de formation BAFA/BAFD", objectif:"OG3", porteur:"CEPJ", priorite:"Moyenne", statut:"À lancer", debut:"", echeance:"", avancement:5, notes:"Couverture départementale, distances, tarifs, bourses ; appui à la décision."}
+  ],
+  indicateurs: [
+    {id:"I1", libelle:"Organismes de formation suivis (suivi annuel et contrôles)", categorie:"Activité", djepva:true, unite:"nb", cible:"", valeur:"", periode:"Année N", objectif:"OG1"},
+    {id:"I2", libelle:"Sessions de formation contrôlées (programmées + inopinées)", categorie:"Activité", djepva:false, unite:"nb", cible:"", valeur:"", periode:"Année N", objectif:"OG1"},
+    {id:"I3", libelle:"Jurys tenus et dossiers examinés (BAFA / BAFD)", categorie:"Activité", djepva:false, unite:"nb", cible:"", valeur:"", periode:"Année N", objectif:"OG1"},
+    {id:"I4", libelle:"Réunions et temps forts réseau tenus (SDJES, OF, partenaires)", categorie:"Activité", djepva:false, unite:"nb", cible:"", valeur:"", periode:"Année N", objectif:"OG2"},
+    {id:"I5", libelle:"Écarts constatés en contrôle (par nature) et mesures correctives engagées", categorie:"Qualité", djepva:false, unite:"nb", cible:"", valeur:"", periode:"Année N", objectif:"OG1"},
+    {id:"I6", libelle:"Délai moyen de traitement des mesures correctives", categorie:"Qualité", djepva:false, unite:"jours", cible:"", valeur:"", periode:"Année N", objectif:"OG1"},
+    {id:"I7", libelle:"Appropriation des outils par le réseau (taux de réponse / satisfaction enquête)", categorie:"Qualité", djepva:false, unite:"%", cible:"", valeur:"", periode:"Annuelle", objectif:"OG2"},
+    {id:"I8", libelle:"Harmonisation territoriale : départements SDJES appliquant la doctrine régionale", categorie:"Résultats", djepva:false, unite:"nb / 12", cible:"12", valeur:"", periode:"Année N", objectif:"OG1"},
+    {id:"I9", libelle:"Taux de participation du réseau aux temps forts régionaux", categorie:"Résultats", djepva:false, unite:"%", cible:"", valeur:"", periode:"Année N", objectif:"OG2"},
+    {id:"I10", libelle:"Évolution du taux de conformité des sessions contrôlées", categorie:"Résultats", djepva:false, unite:"%", cible:"", valeur:"", periode:"Annuelle", objectif:"OG1"},
+    {id:"I11", libelle:"Évolution des effectifs stagiaires BAFA/BAFD (dont BAFA dès 16 ans)", categorie:"Impact", djepva:true, unite:"nb", cible:"", valeur:"", periode:"Année N", objectif:"OG3"},
+    {id:"I12", libelle:"Accessibilité : sessions avec aménagements (handicap, aides, mobilité)", categorie:"Impact", djepva:false, unite:"nb / %", cible:"", valeur:"", periode:"Année N", objectif:"OG3"},
+    {id:"I13", libelle:"Taux d'encadrants formés à la prévention des VSS (formation continue + module BAFA)", categorie:"Impact", djepva:false, unite:"%", cible:"", valeur:"", periode:"Année N", objectif:"OG3"},
+    {id:"I14", libelle:"Sécurisation des parcours : délais de délivrance des brevets après jury", categorie:"Impact", djepva:false, unite:"jours", cible:"", valeur:"", periode:"Année N", objectif:"OG1"}
+  ],
+  partenaires: [
+    {id:"P1", nom:"DRAJES AURA — Pôle PEJEVA", categorie:"Interne", structure:"", contact:"", mail:"", role:"Pilotage régional, animation volontaire, qualité éducative", lien:""},
+    {id:"P2", nom:"Référents départementaux SDJES (12 départements)", categorie:"Interne", structure:"SDJES", contact:"", mail:"", role:"Relais territoriaux, contrôles, jurys, situations individuelles", lien:""},
+    {id:"P3", nom:"DJEPVA", categorie:"Institutionnel", structure:"Ministère", contact:"", mail:"", role:"Cadre national, indicateurs de performance, orientations", lien:""},
+    {id:"P4", nom:"CAF / caisses d'allocations de la région", categorie:"Institutionnel", structure:"", contact:"", mail:"", role:"Financement des séjours, partenariats ACM", lien:""},
+    {id:"P5", nom:"Rectorat / DSDEN", categorie:"Institutionnel", structure:"", contact:"", mail:"", role:"Temps périscolaire, éducation, relais établissements", lien:""},
+    {id:"P6", nom:"Organismes de formation BAFA/BAFD habilités", categorie:"Externe", structure:"", contact:"", mail:"", role:"Organisation des sessions, suivi qualité", lien:""},
+    {id:"P7", nom:"Réseaux d'éducation populaire et organisateurs d'ACM", categorie:"Externe", structure:"", contact:"", mail:"", role:"Partenaires de mise en œuvre, emploi associatif", lien:""},
+    {id:"P8", nom:"Acteurs spécialisés VSS / santé mentale (à construire)", categorie:"À construire", structure:"", contact:"", mail:"", role:"Appui expert, prévention, signalement, accompagnement", lien:""},
+    {id:"P9", nom:"Recherche / enseignement supérieur (à construire)", categorie:"À construire", structure:"", contact:"", mail:"", role:"Enquêtes, évaluation, observation des jeunesses", lien:""},
+    {id:"P10", nom:"Collectivités territoriales et intercommunalités (à construire)", categorie:"À construire", structure:"", contact:"", mail:"", role:"Cofinancements, projets territoriaux jeunesse", lien:""}
+  ],
+  veille: [
+    {id:"V1", date:"", type:"Réglementaire", source:"Légifrance — JORFTEXT000030902766", titre:"Décret n° 2015-872 du 15 juillet 2015 relatif aux BAFA et BAFD en ACM", resume:"Insère le cadre des brevets dans le CASF (art. D.432-1 et suivants) : cursus, habilitation et suivi des organismes, contrôle des sessions, jurys et délivrance des brevets.", impact:"Socle réglementaire de toute la mission : instruction, contrôle, jurys.", statut:"Intégré", lien:"https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000030902766"},
+    {id:"V2", date:"", type:"Réglementaire", source:"Légifrance — JORFTEXT000030902804", titre:"Arrêté du 15 juillet 2015 modifié (référentiels BAFA/BAFD et cahier des charges des OF)", resume:"Fixe les référentiels de formation, le cahier des charges d'habilitation des organismes et les modalités de session (effectifs, encadrement, PV). Modifié notamment en 2020, 2023 et 2024.", impact:"Référentiel d'évaluation des OF et des sessions en contrôle.", statut:"Intégré", lien:"https://www.legifrance.gouv.fr/loda/id/JORFTEXT000030902804"},
+    {id:"V3", date:"", type:"Réglementaire", source:"Décret du 14 octobre 2022 (JO du 16)", titre:"Accès à la formation BAFA dès 16 ans", resume:"Abaisse de 17 à 16 ans l'âge d'accès à la formation BAFA, dans le cadre des orientations jeunesse (incluant la promotion du BAFA et l'accessibilité des parcours).", impact:"Ajuster les parcours, l'information des publics mineurs et le suivi d'effectifs (indicateur I11).", statut:"En analyse", lien:"https://www.legifrance.gouv.fr"},
+    {id:"V4", date:"", type:"Réglementaire", source:"Arrêté du 21 décembre 2023", titre:"Module obligatoire VSS et harcèlement dans la formation BAFA", resume:"La formation BAFA intègre un module obligatoire consacré aux violences sexistes et sexuelles et au harcèlement, en application de la loi du 2 mars 2022.", impact:"Vérifier en contrôle la traçabilité du module ; décliner la formation continue des encadrants (action A9).", statut:"En analyse", lien:"https://www.jeunes.gouv.fr/les-mesures-pour-lutter-contre-les-violences-sexistes-et-sexuelles-2274"},
+    {id:"V5", date:"", type:"Réglementaire", source:"Arrêté du 30 novembre 2023 (JO du 28 février 2024)", titre:"Modifications du référentiel BAFA et du cahier des charges des OF", resume:"Met à jour les fonctions et aptitudes définissant le contenu de la formation BAFA et le cahier des charges des organismes habilités.", impact:"Actualiser les grilles de contrôle et l'accompagnement des OF.", statut:"En analyse", lien:"https://www.jdanimation.fr/infos/lutte-contre-les-violences-sexistes-et-sexuelles-du-nouveau-pour-la-formation-bafa"},
+    {id:"V6", date:"", type:"Juridique", source:"Loi n° 2022-140 du 7 février 2022", titre:"Loi relative à la protection des enfants (honorabilité des intervenants en ACM)", resume:"Renforce le contrôle des antécédents judiciaires des intervenants en ACM quelle que soit la nature de leur intervention ; consultation du fichier des personnes interdites d'exercer (FoKoS).", impact:"Point de contrôle systématique lors des inspections et de l'accompagnement des organisateurs.", statut:"Intégré", lien:"https://www.legifrance.gouv.fr"},
+    {id:"V7", date:"", type:"Administrative", source:"DJEPVA", titre:"Instructions et orientations ministérielles annuelles (calendrier jurys, campagnes d'habilitation)", resume:"Les instructions DJEPVA précisent chaque année les modalités de mise en œuvre : calendrier des jurys, renouvellement des habilitations, priorités nationales.", impact:"À contrôler à chaque parution au BO et à diffuser au réseau (action A5).", statut:"À diffuser", lien:"https://www.education.gouv.fr"},
+    {id:"V8", date:"", type:"Administrative", source:"Miprof / DJEPVA", titre:"Kit « SELMA » : livret de formation contre les VSS en ACM", resume:"Ressource nationale gratuite de formation et de sensibilisation des équipes d'ACM à la prévention, la détection et le signalement des VSS.", impact:"Support mobilisable pour la formation continue des encadrants et les webinaires OF (action A9).", statut:"À diffuser", lien:"https://arretonslesviolences.gouv.fr"}
+  ],
+  presse: [
+    {id:"PR1", semaine:"", date:"", titre:"Lutte contre les violences sexistes et sexuelles : du nouveau pour la formation BAFA", media:"Le Journal de l'Animation", theme:"VSS / Formation BAFA", commentaire:"Reprend l'arrêté du 30 novembre 2023 (JO du 28 février 2024) : évolutions du référentiel BAFA et du cahier des charges des OF. À relayer lors du prochain webinaire OF.", lien:"https://www.jdanimation.fr/infos/lutte-contre-les-violences-sexistes-et-sexuelles-du-nouveau-pour-la-formation-bafa"},
+    {id:"PR2", semaine:"", date:"", titre:"Lutte contre la violence dans le sport et les ACM : le gouvernement mise sur la formation des encadrants", media:"Maire-Info", theme:"VSS / Formation des encadrants", commentaire:"Instruction ministérielle publiée au BOEN : formation obligatoire à la lutte contre les violences et discriminations dans le sport et l'animation ; module BAFA (arrêté du 21 décembre 2023).", lien:"https://www.maire-info.com/sports/lutte-contre-la-violence-dans-le-sport-et-les-accueils-collectifs-de-mineurs-le-gouvernement-mise-sur-la-formation-des-encadrants-article-30520"}
+  ],
+  ressources: [
+    {id:"R1", nom:"Code de l'action sociale et des familles — BAFA/BAFD (art. L.227-1 et s., D.432-1 et s.)", categorie:"Textes", description:"Cadre réglementaire complet des brevets et de l'habilitation des organismes.", lien:"https://www.legifrance.gouv.fr/codes/id/LEGISCTA000025616080/"},
+    {id:"R2", nom:"Arrêté du 15 juillet 2015 modifié", categorie:"Textes", description:"Référentiels BAFA/BAFD et cahier des charges des organismes de formation.", lien:"https://www.legifrance.gouv.fr/loda/id/JORFTEXT000030902804"},
+    {id:"R3", nom:"Kit « SELMA » (Miprof / DJEPVA)", categorie:"Qualité éducative / VSS", description:"Livret et films de formation contre les VSS en ACM, usage gratuit à des fins de formation.", lien:"https://arretonslesviolences.gouv.fr"},
+    {id:"R4", nom:"jeunes.gouv.fr — mesures de lutte contre les VSS", categorie:"Qualité éducative / VSS", description:"Panorama national des mesures, dont le module BAFA.", lien:"https://www.jeunes.gouv.fr/les-mesures-pour-lutter-contre-les-violences-sexistes-et-sexuelles-2274"},
+    {id:"R5", nom:"Extranet jeunesse (déclarations ACM, suivi des sessions)", categorie:"Outils", description:"Sourcing des données d'activité pour le tableau de bord d'observation.", lien:""},
+    {id:"R6", nom:"Annuaire des partenaires (à alimenter)", categorie:"Réseau", description:"Voir l'onglet Réseau & partenaires ; compléter contacts SDJES, OF et acteurs spécialisés.", lien:""},
+    {id:"R7", nom:"Le Journal de l'Animation", categorie:"Veille professionnelle", description:"Presse professionnelle : réformes BAFA/BAFD, pratiques d'ACM.", lien:"https://www.jdanimation.fr/"},
+    {id:"R8", nom:"JuriACM", categorie:"Veille juridique", description:"Actualité juridique spécialisée ACM / animation volontaire.", lien:"https://www.juriacm-jpa.fr/"}
+  ]
+};
+
+/* ============ STOCKAGE LOCAL ============ */
+const CLE = "suivi_pejeva_v1";
+function charger(){
+  try{ const s = localStorage.getItem(CLE); if(s){ const d = JSON.parse(s); if(d && d.version) return d; } }catch(e){}
+  return JSON.parse(JSON.stringify(SEED));
+}
+let D = charger();
+function sauver(){ try{ localStorage.setItem(CLE, JSON.stringify(D)); }catch(e){ toast("Sauvegarde locale impossible (mode navigation privée ?)"); } }
+function reinitialiser(){ if(confirm("Restaurer les données initiales de la fiche action ? Vos saisies locales seront perdues (pensez à exporter la sauvegarde JSON avant).")){ D = JSON.parse(JSON.stringify(SEED)); sauver(); rendu(); toast("Données initiales restaurées"); } }
+
+/* ============ UTILITAIRES ============ */
+const $ = s => document.querySelector(s);
+function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none",2600); }
+function uid(){ return "X"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function jourj(d){ if(!d) return false; const dt=new Date(d+"T23:59:59"); return dt < new Date(); }
+function semaineISO(d){ if(!d) return ""; const dt=new Date(d); const j=new Date(Date.UTC(dt.getFullYear(),dt.getMonth(),dt.getDate())); const n=j.getUTCDay()||7; j.setUTCDate(j.getUTCDate()+4-n); const d1=new Date(Date.UTC(j.getUTCFullYear(),0,1)); return j.getUTCFullYear()+"-S"+String(Math.ceil(((j-d1)/86400000+1)/7)).padStart(2,"0"); }
+function etqStatut(s){ const m={"À lancer":"e-gris","En cours":"e-bleu","En pause":"e-orange","Terminé":"e-vert","Bloqué":"e-rouge","Haute":"e-rouge","Moyenne":"e-orange","Basse":"e-gris","À analyser":"e-orange","En analyse":"e-orange","À diffuser":"e-violet","Intégré":"e-vert","Juridique":"e-violet","Réglementaire":"e-bleu","Administrative":"e-gris","Interne":"e-bleu","Institutionnel":"e-violet","Externe":"e-vert","À construire":"e-orange"}; return m[s]||"e-gris"; }
+
+/* ============ CONFIGURATION DES SECTIONS ============ */
+const SECTIONS = {
+  actions: {
+    titre:"Suivi des actions", sous:"Actions rattachées aux trois objectifs généraux de la feuille de route régionale.",
+    champs:[
+      {k:"titre",l:"Intitulé de l'action",t:"text",oblig:true},
+      {k:"objectif",l:"Objectif général",t:"select",opts:()=>D.objectifs.map(o=>({v:o.id,l:o.num+" — "+o.titre}))},
+      {k:"porteur",l:"Porteur(s)",t:"text"},
+      {k:"priorite",l:"Priorité",t:"select",opts:()=>["Haute","Moyenne","Basse"].map(v=>({v,l:v}))},
+      {k:"statut",l:"Statut",t:"select",opts:()=>["À lancer","En cours","En pause","Terminé","Bloqué"].map(v=>({v,l:v}))},
+      {k:"debut",l:"Date de début",t:"date"},
+      {k:"echeance",l:"Échéance",t:"date"},
+      {k:"avancement",l:"Avancement (%)",t:"number",min:0,max:100},
+      {k:"notes",l:"Notes / jalons",t:"textarea"}
+    ],
+    cols:["titre","objectif","porteur","priorite","statut","echeance","avancement"],
+    filtres:[{k:"objectif",l:"Objectif",opts:()=>D.objectifs.map(o=>({v:o.id,l:o.num}))},{k:"statut",l:"Statut",opts:()=>["À lancer","En cours","En pause","Terminé","Bloqué"].map(v=>({v,l:v}))}],
+    recherche:["titre","porteur","notes"]
+  },
+  indicateurs: {
+    titre:"Indicateurs de pilotage", sous:"Indicateurs d'activité, de qualité, de résultats et d'impact. Les indicateurs marqués « DJEPVA » sont les indicateurs de performance nationaux.",
+    champs:[
+      {k:"libelle",l:"Libellé de l'indicateur",t:"text",oblig:true},
+      {k:"categorie",l:"Catégorie",t:"select",opts:()=>["Activité","Qualité","Résultats","Impact"].map(v=>({v,l:v}))},
+      {k:"djepva",l:"Indicateur de performance DJEPVA",t:"check"},
+      {k:"objectif",l:"Objectif général",t:"select",opts:()=>D.objectifs.map(o=>({v:o.id,l:o.num}))},
+      {k:"unite",l:"Unité",t:"text"},
+      {k:"cible",l:"Valeur cible",t:"text"},
+      {k:"valeur",l:"Valeur constatée",t:"text"},
+      {k:"periode",l:"Période",t:"text"}
+    ],
+    cols:["libelle","categorie","djepva","objectif","unite","cible","valeur","periode"],
+    filtres:[{k:"categorie",l:"Catégorie",opts:()=>["Activité","Qualité","Résultats","Impact"].map(v=>({v,l:v}))},{k:"objectif",l:"Objectif",opts:()=>D.objectifs.map(o=>({v:o.id,l:o.num}))}],
+    recherche:["libelle"]
+  },
+  partenaires: {
+    titre:"Réseau & partenaires", sous:"Annuaire régional : internes (DRAJES, SDJES, IJS, JEPEVA), institutionnels (DJEPVA, rectorat, CAF, collectivités), externes (OF BAFA-BAFD, éducation populaire, ACM) et partenaires à construire.",
+    champs:[
+      {k:"nom",l:"Nom / structure",t:"text",oblig:true},
+      {k:"categorie",l:"Catégorie",t:"select",opts:()=>["Interne","Institutionnel","Externe","À construire"].map(v=>({v,l:v}))},
+      {k:"structure",l:"Rattachement (SDJES n°, réseau…)",t:"text"},
+      {k:"contact",l:"Personne de contact",t:"text"},
+      {k:"mail",l:"Courriel",t:"text"},
+      {k:"role",l:"Rôle dans le dispositif",t:"textarea"},
+      {k:"lien",l:"Lien (site, annuaire)",t:"text"}
+    ],
+    cols:["nom","categorie","structure","contact","mail","role"],
+    filtres:[{k:"categorie",l:"Catégorie",opts:()=>["Interne","Institutionnel","Externe","À construire"].map(v=>({v,l:v}))}],
+    recherche:["nom","structure","contact","role"]
+  },
+  veille: {
+    titre:"Veille juridique, réglementaire et administrative", sous:"Textes, instructions et évolutions du cadre BAFA-BAFD et des ACM. Renseignez la date de parution, le type, l'analyse d'impact et le statut de traitement.",
+    champs:[
+      {k:"titre",l:"Intitulé du texte / de l'acte",t:"text",oblig:true},
+      {k:"type",l:"Nature",t:"select",opts:()=>["Juridique","Réglementaire","Administrative"].map(v=>({v,l:v}))},
+      {k:"date",l:"Date de parution",t:"date"},
+      {k:"source",l:"Source (Légifrance, BO, DJEPVA…)",t:"text"},
+      {k:"resume",l:"Contenu / résumé",t:"textarea"},
+      {k:"impact",l:"Impact sur la mission",t:"textarea"},
+      {k:"statut",l:"Statut de traitement",t:"select",opts:()=>["À analyser","En analyse","À diffuser","Intégré"].map(v=>({v,l:v}))},
+      {k:"lien",l:"Lien vers le texte",t:"text"}
+    ],
+    cols:["titre","type","date","source","statut","impact"],
+    filtres:[{k:"type",l:"Nature",opts:()=>["Juridique","Réglementaire","Administrative"].map(v=>({v,l:v}))},{k:"statut",l:"Statut",opts:()=>["À analyser","En analyse","À diffuser","Intégré"].map(v=>({v,l:v}))}],
+    recherche:["titre","resume","impact","source"]
+  },
+  presse: {
+    titre:"Revue de presse hebdomadaire", sous:"Veille presse : articles et publications du champ jeunesse, animation volontaire, ACM, VSS, éducation populaire. La semaine est calculée automatiquement à partir de la date.",
+    champs:[
+      {k:"titre",l:"Titre de l'article",t:"text",oblig:true},
+      {k:"date",l:"Date",t:"date"},
+      {k:"semaine",l:"Semaine",t:"autosemaine"},
+      {k:"media",l:"Média / support",t:"text"},
+      {k:"theme",l:"Thème",t:"text"},
+      {k:"commentaire",l:"Lecture / commentaire",t:"textarea"},
+      {k:"lien",l:"Lien",t:"text"}
+    ],
+    cols:["semaine","date","titre","media","theme","commentaire"],
+    filtres:[],
+    recherche:["titre","media","theme","commentaire"]
+  },
+  ressources: {
+    titre:"Centre de ressources", sous:"Textes de référence, outils, guides, supports d'animation du réseau et sources de veille.",
+    champs:[
+      {k:"nom",l:"Nom de la ressource",t:"text",oblig:true},
+      {k:"categorie",l:"Catégorie",t:"text"},
+      {k:"description",l:"Description",t:"textarea"},
+      {k:"lien",l:"Lien d'accès",t:"text"}
+    ],
+    cols:["nom","categorie","description","lien"],
+    filtres:[],
+    recherche:["nom","categorie","description"]
+  }
+};
+
+/* ============ NAVIGATION ET RENDU ============ */
+let vueCourante = "tableau";
+const NAV = [
+  ["tableau","Tableau de bord"],["feuille","Feuille de route"],["actions","Suivi des actions"],
+  ["indicateurs","Indicateurs"],["partenaires","Réseau & partenaires"],["veille","Veille juridique"],
+  ["presse","Revue de presse"],["ressources","Ressources"]
+];
+function nbVeilleATraiter(){ return D.veille.filter(v=>v.statut!=="Intégré").length; }
+function renduNav(){
+  $("#nav").innerHTML = NAV.map(([id,lib])=>{
+    let b = "";
+    if(id==="veille" && nbVeilleATraiter()>0) b = '<span class="nav-badge">'+nbVeilleATraiter()+'</span>';
+    return '<button class="'+(vueCourante===id?"actif":"")+'" onclick="aller(\''+id+'\')">'+lib+b+'</button>';
+  }).join("");
+}
+function aller(id){ vueCourante=id; rendu(); window.scrollTo(0,0); }
+function rendu(){ renduNav(); if(vueCourante==="tableau") renduTableau(); else if(vueCourante==="feuille") renduFeuille(); else renduSection(vueCourante); }
+
+/* --- Tableau de bord --- */
+function renduTableau(){
+  const a=D.actions, av=id=>{const l=a.filter(x=>x.objectif===id); const t=l.reduce((s,x)=>s+(+x.avancement||0),0); return {n:l.length, p:l.length?Math.round(t/l.length):0};};
+  const prochaines=a.filter(x=>x.echeance && x.statut!=="Terminé").sort((x,y)=>x.echeance.localeCompare(y.echeance)).slice(0,6);
+  const veilleRec=JSON.parse(JSON.stringify(D.veille)).sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,4);
+  const presseRec=JSON.parse(JSON.stringify(D.presse)).sort((x,y)=>(y.date||"").localeCompare(x.date||"")).slice(0,4);
+  const nbTerm=a.filter(x=>x.statut==="Terminé").length, nbEnC=a.filter(x=>x.statut==="En cours").length;
+  const nbDJ=D.indicateurs.filter(i=>i.djepva).length, nbRens=D.indicateurs.filter(i=>i.valeur!=="" && i.valeur!=null).length;
+  $("#contenu").innerHTML = `
+  <h2 class="page">Tableau de bord régional</h2>
+  <p class="soustitre">Pôle PEJEVA — Animation volontaire BAFA/BAFD · DRAJES Auvergne-Rhône-Alpes · Données enregistrées dans ce navigateur</p>
+  <div class="grille g4">
+    <div class="kpi"><div class="nb">${D.actions.length}</div><div class="lib">Actions suivies (${nbEnC} en cours, ${nbTerm} terminées)</div></div>
+    <div class="kpi"><div class="nb">${D.indicateurs.length}</div><div class="lib">Indicateurs dont ${nbDJ} de performance DJEPVA · ${nbRens} renseignés</div></div>
+    <div class="kpi"><div class="nb">${nbVeilleATraiter()}</div><div class="lib">Éléments de veille à traiter (sur ${D.veille.length})</div></div>
+    <div class="kpi"><div class="nb">${D.partenaires.length}</div><div class="lib">Partenaires recensés dans l'annuaire</div></div>
+  </div>
+  <div class="grille g2" style="margin-top:18px">
+    <div class="carte"><h3>Avancement par objectif général</h3>
+      ${D.objectifs.map(o=>{const s=av(o.id);return `
+        <div style="margin-bottom:14px">
+          <b style="color:var(--bleu)">${esc(o.num)} — ${esc(o.titre)}</b>
+          <span class="prog-num">· ${s.n} action(s) · ${s.p}% moyen</span>
+          <div class="barre"><div style="width:${s.p}%"></div></div>
+        </div>`;}).join("")}
+    </div>
+    <div class="carte"><h3>Prochaines échéances (actions non terminées)</h3>
+      ${prochaines.length? `<table><tr><th>Action</th><th>Échéance</th><th>Statut</th></tr>
+        ${prochaines.map(x=>`<tr><td>${esc(x.titre)}</td><td>${esc(x.echeance)}${jourj(x.echeance)?' <span class="etq e-rouge">dépassée</span>':''}</td><td><span class="etq ${etqStatut(x.statut)}">${esc(x.statut)}</span></td></tr>`).join("")}
+      </table>` : '<p style="color:var(--gris)">Aucune échéance saisie. Renseignez les échéances dans « Suivi des actions ».</p>'}
+    </div>
+  </div>
+  <div class="grille g2" style="margin-top:0">
+    <div class="carte"><h3>Derniers éléments de veille</h3>
+      ${veilleRec.length? veilleRec.map(v=>`<div class="veille-item"><h4>${esc(v.titre)}</h4><div class="meta-l"><span class="etq ${etqStatut(v.type)}">${esc(v.type)}</span> · ${esc(v.date||"date à préciser")} · <span class="etq ${etqStatut(v.statut)}">${esc(v.statut)}</span></div>${v.impact?'<div style="font-size:13px">'+esc(v.impact)+'</div>':''}</div>`).join("") : '<p style="color:var(--gris)">Aucun élément.</p>'}
+    </div>
+    <div class="carte"><h3>Dernière revue de presse</h3>
+      ${presseRec.length? presseRec.map(p=>`<div class="presse-item"><h4>${p.lien?`<a href="${esc(p.lien)}" target="_blank" rel="noopener">${esc(p.titre)}</a>`:esc(p.titre)}</h4><div class="meta-l">${esc(p.media)} · ${esc(p.semaine||"")} ${esc(p.date||"")}</div></div>`).join("") : '<p style="color:var(--gris)">Aucun article. Alimentez l\'onglet « Revue de presse » chaque semaine.</p>'}
+    </div>
+  </div>
+  <div class="carte"><h3>Priorités annuelles</h3><ul>${D.fiche.priorites.map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></div>
+  <div class="carte"><h3>Gestion des données</h3>
+    <div class="outils" style="margin-bottom:0">
+      <button class="btn sec" onclick="exportJSON()">Exporter la sauvegarde (JSON)</button>
+      <label class="btn sec" style="cursor:pointer">Importer une sauvegarde<input type="file" accept=".json" style="display:none" onchange="importJSON(this)"></label>
+      <button class="btn sec" onclick="reinitialiser()">Restaurer les données initiales</button>
+    </div>
+    <p class="prog-num" style="margin-top:10px">Vos saisies sont enregistrées automatiquement dans ce navigateur. Exportez régulièrement une sauvegarde JSON pour sécuriser vos données ou les transférer sur un autre poste.</p>
+  </div>`;
+}
+
+/* --- Feuille de route --- */
+function renduFeuille(){
+  const f=D.fiche;
+  $("#contenu").innerHTML = `
+  <h2 class="page">Feuille de route — fiche action</h2>
+  <p class="soustitre">Pôle PEJEVA · Animation volontaire, habilitations OF BAFA/BAFD, jurys BAFD, qualité éducative · Horizon : 3 ans</p>
+  <div class="carte fiche-bloc"><h3>Objectif métier</h3><p style="line-height:1.7">${esc(f.objectifMetier)}</p></div>
+  <div class="carte fiche-bloc"><h3>Priorités annuelles</h3><ul>${f.priorites.map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></div>
+  <div class="carte fiche-bloc"><h3>Description du dispositif</h3><p style="line-height:1.7">${esc(f.description)}</p></div>
+  <div class="carte fiche-bloc"><h3>Objectifs généraux et spécifiques</h3>
+    ${D.objectifs.map(o=>`<div style="margin-bottom:14px"><b style="color:var(--bleu)">${esc(o.num)} : ${esc(o.titre)}</b><ul>${o.specs.map(s=>"<li>"+esc(s)+"</li>").join("")}</ul></div>`).join("")}
+  </div>
+  <div class="grille g2">
+    <div class="carte fiche-bloc"><h3>Modalités d'intervention</h3><ul>${f.modalites.map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></div>
+    <div class="carte fiche-bloc"><h3>Calendrier / temps forts</h3><ul>${f.calendrier.map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></div>
+  </div>
+  <div class="grille g2">
+    <div class="carte fiche-bloc"><h3>Cadre réglementaire</h3><p style="line-height:1.7">${esc(f.cadreReglementaire)}</p></div>
+    <div class="carte fiche-bloc"><h3>Moyens financiers</h3><ul>${f.moyens.map(p=>"<li>"+esc(p)+"</li>").join("")}</ul></div>
+  </div>
+  <div class="carte fiche-bloc"><h3>Équipe</h3>
+    ${f.equipe.map(e=>`<p style="margin-bottom:8px"><b>${esc(e.nom)}</b> — ${esc(e.role)}<br><a href="mailto:${esc(e.mail)}">${esc(e.mail)}</a></p>`).join("")}
+  </div>
+  <div class="outils"><button class="btn sec" onclick="window.print()">Imprimer la feuille de route</button></div>`;
+}
+
+/* --- Sections CRUD --- */
+let filtresSection = {};
+function renduSection(id){
+  const S=SECTIONS[id], liste=D[id];
+  if(!filtresSection[id]) filtresSection[id]={q:"",f:{}};
+  const F=filtresSection[id];
+  let lignes=liste.slice();
+  for(const ft of S.filtres){ const v=F.f[ft.k]; if(v) lignes=lignes.filter(x=>x[ft.k]===v); }
+  if(F.q){ const q=F.q.toLowerCase(); lignes=lignes.filter(x=>S.recherche.some(k=>String(x[k]||"").toLowerCase().includes(q))); }
+  const colsHtml = S.cols.map(c=>{ const ch=S.champs.find(x=>x.k===c); return "<th>"+esc(ch?ch.l:c)+"</th>"; }).join("") + "<th></th>";
+  const corps = lignes.map(x=>{
+    const tds = S.cols.map(c=>{
+      const v=x[c];
+      if(c==="avancement") return `<td><div class="barre" style="min-width:80px"><div style="width:${+v||0}%"></div></div><div class="prog-num">${+v||0}%</div></td>`;
+      if(c==="objectif"){ const o=D.objectifs.find(o=>o.id===v); return "<td>"+(o?esc(o.num):"")+"</td>"; }
+      if(["statut","priorite","categorie","type"].includes(c)) return `<td><span class="etq ${etqStatut(v)}">${esc(v)}</span></td>`;
+      if(c==="djepva") return v? '<td><span class="tag-djepva">DJEPVA</span></td>' : "<td>—</td>";
+      if(["echeance","date","debut"].includes(c)) return `<td>${esc(v||"")}${v&&c==="echeance"&&x.statut!=="Terminé"&&jourj(v)?' <span class="etq e-rouge">dépassée</span>':""}</td>`;
+      if(["lien","mail"].includes(c)) return `<td>${v?(c==="lien"?`<a href="${esc(v)}" target="_blank" rel="noopener">ouvrir</a>`:`<a href="mailto:${esc(v)}">${esc(v)}</a>`):""}</td>`;
+      return "<td>"+esc(v)+"</td>";
+    }).join("");
+    return `<tr><td class="actions-t"><button class="btn sec min" onclick="editer('${id}','${x.id}')">Modifier</button> <button class="btn rouge min" onclick="supprimer('${id}','${x.id}')">Suppr.</button></td>${tds}</tr>`;
+  }).join("");
+  $("#contenu").innerHTML = `
+  <h2 class="page">${esc(S.titre)}</h2>
+  <p class="soustitre">${esc(S.sous)}</p>
+  <div class="outils">
+    <button class="btn" onclick="editer('${id}',null)">＋ Ajouter</button>
+    <button class="btn sec" onclick="exportCSV('${id}')">Export CSV</button>
+    <span class="spacer"></span>
+    ${S.filtres.map(ft=>`<select onchange="filtre('${id}','${ft.k}',this.value)"><option value="">${esc(ft.l)} : tous</option>${ft.opts().map(o=>`<option value="${esc(o.v)}" ${F.f[ft.k]===o.v?"selected":""}>${esc(o.l)}</option>`).join("")}</select>`).join("")}
+    <input type="search" placeholder="Rechercher…" value="${esc(F.q)}" oninput="filtreTexte('${id}',this.value)" style="min-width:190px">
+  </div>
+  <div class="carte" style="padding:0;overflow-x:auto">
+    <table><thead><tr>${colsHtml}</tr></thead><tbody>${corps || '<tr><td colspan="'+(S.cols.length+1)+'" style="color:var(--gris)">Aucun élément. Cliquez sur « Ajouter » pour commencer.</td></tr>'}</tbody></table>
+  </div>
+  <p class="soustitre" style="margin-top:10px">${lignes.length} élément(s) affiché(s) sur ${liste.length}.</p>`;
+}
+function filtre(id,k,v){ filtresSection[id].f[k]=v; renduSection(id); }
+function filtreTexte(id,v){ filtresSection[id].q=v; renduSection(id); const inp=document.querySelector('.outils input[type=search]'); if(inp){inp.focus();inp.setSelectionRange(v.length,v.length);} }
+
+function editer(id, iid){
+  const S=SECTIONS[id]; const it = iid? D[id].find(x=>x.id===iid) : {};
+  const champ=(c)=>{
+    const v = it[c.k]!==undefined? it[c.k] : "";
+    if(c.t==="select") return `<select name="${c.k}">${c.opts().map(o=>`<option value="${esc(o.v)}" ${v===o.v?"selected":""}>${esc(o.l)}</option>`).join("")}</select>`;
+    if(c.t==="textarea") return `<textarea name="${c.k}">${esc(v)}</textarea>`;
+    if(c.t==="check") return `<input type="checkbox" name="${c.k}" ${v?"checked":""} style="width:auto">`;
+    if(c.t==="autosemaine") return `<input type="text" name="${c.k}" value="${esc(v)}" placeholder="auto (depuis la date)">`;
+    if(c.t==="number") return `<input type="number" name="${c.k}" value="${esc(v)}" min="${c.min}" max="${c.max}">`;
+    return `<input type="${c.t}" name="${c.k}" value="${esc(v)}">`;
+  };
+  const groupes = S.champs.map(c=>{
+    if(c.t==="check") return `<div><label style="display:flex;align-items:center;gap:8px"><span style="margin:0">${esc(c.l)}</span>${champ(c)}</label></div>`;
+    return `<div><label>${esc(c.l)}${c.oblig?" *":""}</label>${champ(c)}</div>`;
+  }).join("");
+  $("#modal").innerHTML = `
+  <h3>${iid?"Modifier":"Ajouter"} — ${esc(S.titre)}</h3>
+  <div class="form">${groupes}</div>
+  <div class="pied"><button class="btn sec" onclick="fermerModal()">Annuler</button><button class="btn" onclick="enregistrer('${id}','${iid||""}')">Enregistrer</button></div>`;
+  $("#modalFond").classList.add("ouvert");
+}
+function fermerModal(){ $("#modalFond").classList.remove("ouvert"); }
+function enregistrer(id, iid){
+  const S=SECTIONS[id]; const obj = iid? D[id].find(x=>x.id===iid) : {id:uid()};
+  for(const c of S.champs){
+    const el=$("#modal [name='"+c.k+"']");
+    if(!el) continue;
+    if(c.t==="check") obj[c.k]=el.checked;
+    else if(c.t==="number") obj[c.k]=el.value===""?"":+el.value;
+    else obj[c.k]=el.value.trim();
+  }
+  if(!obj[S.champs.find(c=>c.oblig).k]){ toast("Le champ obligatoire (*) est requis"); return; }
+  if(obj.date && S.champs.some(c=>c.k==="semaine")) obj.semaine=semaineISO(obj.date);
+  if(!iid) D[id].push(obj);
+  sauver(); fermerModal(); rendu(); toast("Enregistré");
+}
+function supprimer(id, iid){
+  const x=D[id].find(v=>v.id===iid); if(!x) return;
+  if(confirm("Supprimer : "+(x.titre||x.libelle||x.nom||x.id)+" ?")){ D[id]=D[id].filter(v=>v.id!==iid); sauver(); rendu(); toast("Supprimé"); }
+}
+
+/* ============ EXPORTS / SAUVEGARDE ============ */
+function csvCell(v){ v=String(v==null?"":v); return '"'+v.replace(/"/g,'""')+'"'; }
+function exportCSV(id){
+  const S=SECTIONS[id], ks=S.champs.map(c=>c.k), ls=S.champs.map(c=>c.l);
+  const rows=[ls].concat(D[id].map(x=>ks.map(k=>x[k])));
+  const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n");
+  telecharger("suivi_pejeva_"+id+".csv", csv, "text/csv;charset=utf-8");
+}
+function telecharger(nom, contenu, type){
+  const b=new Blob([contenu],{type:type||"application/octet-stream"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download=nom; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+function exportJSON(){ telecharger("sauvegarde_suivi_pejeva_"+new Date().toISOString().slice(0,10)+".json", JSON.stringify(D,null,2), "application/json"); }
+function importJSON(inp){
+  const f=inp.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.version||!d.actions) throw 0; D=d; sauver(); rendu(); toast("Sauvegarde importée"); }catch(e){ toast("Fichier de sauvegarde invalide"); } };
+  r.readAsText(f); inp.value="";
+}
+
+/* ============ DÉMARRAGE ============ */
+rendu();
+</script>
+</body>
+</html>
